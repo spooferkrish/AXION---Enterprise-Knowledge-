@@ -9,6 +9,7 @@ class EmployeeInput(DiscoveryInput):
     work_email:str=Field(max_length=320,min_length=1,pattern="^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$")
     job_title:str=Field(default="",max_length=200)
     employment_status:Literal["active","inactive","leave"]=Field(default="active",max_length=200)
+    manager_id:UUID|None=Field(default=None,json_schema_extra={"resource":"employees"})
     branch_id:UUID|None=Field(default=None,json_schema_extra={"resource":"branches"})
     @model_validator(mode="after")
     def normalize_email(self):

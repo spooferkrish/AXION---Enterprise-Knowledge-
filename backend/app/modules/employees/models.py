@@ -11,8 +11,9 @@ class Employee(TenantRecord,Base):
     work_email:Mapped[str]=mapped_column(String(320))
     job_title:Mapped[str]=mapped_column(String(200),default="")
     employment_status:Mapped[str]=mapped_column(String(200),default="active")
+    manager_id:Mapped[UUID|None]=mapped_column(default=None)
     branch_id:Mapped[UUID|None]=mapped_column(default=None)
-    __table_args__=tenant_args(CheckConstraint("employment_status IN ('active','inactive','leave')"),ForeignKeyConstraint(["tenant_id","branch_id"],["branches"+".tenant_id","branches"+".id"]),UniqueConstraint("tenant_id","employee_code"),UniqueConstraint("tenant_id","work_email"))
+    __table_args__=tenant_args(ForeignKeyConstraint(["tenant_id","manager_id"],["employees.tenant_id","employees.id"]),CheckConstraint("employment_status IN ('active','inactive','leave')"),ForeignKeyConstraint(["tenant_id","branch_id"],["branches"+".tenant_id","branches"+".id"]),UniqueConstraint("tenant_id","employee_code"),UniqueConstraint("tenant_id","work_email"))
 
 class DepartmentMember(TenantRecord,Base):
     __tablename__="department_members"
