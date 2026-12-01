@@ -1,0 +1,6 @@
+p, admin, *
+p, editor, inventory:read
+p, editor, inventory:write
+p, editor, dep:draft
+p, editor, dep:read
+p, viewer, dep:read

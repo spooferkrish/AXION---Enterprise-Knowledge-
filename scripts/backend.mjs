@@ -1,0 +1,14 @@
+import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { resolve } from "node:path";
+const root=process.cwd();
+const values=Object.fromEntries(readFileSync(".env","utf8").trim().split(/\r?\n/).map(line=>line.split("=",2)));
+const mode=process.argv[2]||"test";
+const database=mode==="test"||mode==="migrate-test"?"axion_test":"axion";
+const owner=mode.startsWith("migrate");
+const url="postgresql+psycopg://"+(owner?"axion_owner:"+values.AXION_OWNER_PASSWORD:"axion_app:"+values.AXION_APP_PASSWORD)+"@127.0.0.1:5432/"+database;
+const commands={test:["-m","pytest",...process.argv.slice(3)],migrate:["-m","alembic","upgrade","head"],"migrate-test":["-m","alembic","upgrade","head"],serve:["-m","uvicorn","app.main:app","--host","127.0.0.1","--port","8000"]};
+if(!commands[mode])throw new Error("Use test, migrate, migrate-test, or serve");
+const python=process.platform==="win32"?resolve(".venv/Scripts/python.exe"):resolve(".venv/bin/python");
+const result=spawnSync(python,commands[mode],{cwd:resolve("backend"),stdio:"inherit",env:{...process.env,DATABASE_URL:url,AXION_TEST_DATABASE_URL:url}});
+process.exit(result.status??1);
