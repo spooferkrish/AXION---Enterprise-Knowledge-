@@ -50,6 +50,7 @@ def require(action: str):
     return dependency
 
 
-def lock_workspace(work: Workspace):
+def lock_workspace(work: Workspace, *, read: bool = False):
     # shortcut: serialize tenant writes for consistent trees and snapshots; revisit for high write volume.
-    return work.session.scalar(select(Tenant).where(Tenant.id == work.tenant_id).with_for_update())
+    return work.session.scalar(select(Tenant).where(Tenant.id == work.tenant_id).with_for_update(read=read))
+
