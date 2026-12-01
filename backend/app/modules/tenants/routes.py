@@ -17,6 +17,7 @@ router = APIRouter(prefix="/api", tags=["workspaces"])
 
 
 from .schemas import CompanyInput,CompanyUpdate
+from .service import create_company
 
 @router.get("/me")
 def me(user: Annotated[User, Depends(current_user)]):
@@ -36,16 +37,7 @@ def list_workspaces(user: Annotated[User, Depends(current_user)], session: Annot
 
 @router.post("/tenants", status_code=201)
 def create_workspace(body: CompanyInput, user: Annotated[User, Depends(current_user)], session: Annotated[Session, Depends(get_session)]):
-    tenant_id = uuid4()
-    set_context(session, tenant_id=tenant_id)
-    tenant = Tenant(id=tenant_id, **body.model_dump(),fact_metadata=facts(body.model_dump()))
-    session.add(tenant)
-    session.flush()
-    session.add(TenantMembership(tenant_id=tenant.id, user_id=user.id, role="admin"))
-    record(session,user.id,tenant.id,"workspace.created","tenants",tenant.id)
-    session.flush()
-    return serialize(tenant)
-
+    return serialize(create_company(session,user,body))
 
 @router.get("/tenants/{tenant_id}/profile")
 def profile(work: Annotated[Workspace, Depends(require("inventory:read"))]):
@@ -68,5 +60,6 @@ def update_profile(body:CompanyUpdate,work:Annotated[Workspace,Depends(require("
     record(work.session,work.user.id,work.tenant_id,"profile.updated","tenants",tenant.id)
     work.session.flush()
     return serialize(tenant)
+
 
 

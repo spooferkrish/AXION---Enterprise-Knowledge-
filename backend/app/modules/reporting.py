@@ -75,8 +75,13 @@ def analyze_inventory(tenant,inventory):
       "completeness":{"completed":completed,"total":len(checks),"percentage":round(100*completed/len(checks),1) if checks else 0},
       "counts":{kind:len(rows) for kind,rows in inventory.items()},
       "employee_status":dict(Counter(row.employment_status for row in inventory["employees"])),
+      "approval_counts":{kind:dict(Counter(row.approval_status for row in rows)) for kind,rows in inventory.items()},
+      "classification_counts":dict(Counter(row.classification for row in inventory["data-sources"])),
+      "access_verification":dict(Counter(verification_state(row) for row in inventory["resource-permissions"] if row.active)),
+      "policy_counts":dict(Counter(row.policy_type for row in inventory["governance-policies"])),
       "verification":{state:states[state] for state in ("confirmed","inferred","unknown","stale")},
       "fact_verification":{state:fact_states[state] for state in ("confirmed","inferred","unknown","stale")},
       "pending_approvals":pending,"gaps":gaps,"risks":risks,
       "summary":str(len(gaps))+" required discovery checks need attention." if gaps else "Required discovery checks are recorded. Review verification and approval states before relying on the profile."
     }
+
