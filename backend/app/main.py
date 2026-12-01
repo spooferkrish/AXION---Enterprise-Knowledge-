@@ -7,12 +7,16 @@ from app.api.audit import router as audit_router
 from app.api.hierarchy import router as hierarchy_router
 from app.modules import catalog  # noqa: F401
 from app.modules.discovery import resource_router
+from app.modules.employees.imports import router as import_router
+from app.core.body_limit import BodyLimitMiddleware
 
 app=FastAPI(title="AXION Enterprise Discovery",version="0.1.0")
 app.include_router(tenants_router)
 app.include_router(audit_router)
 app.include_router(hierarchy_router)
+app.include_router(import_router)
 app.include_router(resource_router())
+app.add_middleware(BodyLimitMiddleware)
 
 @app.get("/health")
 def health():
