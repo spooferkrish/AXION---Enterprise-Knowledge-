@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from app.audit import record
+from app.modules.discovery import facts
 from app.core.permissions import Workspace, lock_workspace, require
 from app.core.security import current_user
 from app.database.base import serialize
@@ -50,7 +51,7 @@ def list_workspaces(user: Annotated[User, Depends(current_user)], session: Annot
 def create_workspace(body: CompanyInput, user: Annotated[User, Depends(current_user)], session: Annotated[Session, Depends(get_session)]):
     tenant_id = uuid4()
     set_context(session, tenant_id=tenant_id)
-    tenant = Tenant(id=tenant_id, **body.model_dump())
+    tenant = Tenant(id=tenant_id, **body.model_dump(),fact_metadata=facts(body.model_dump()))
     session.add(tenant)
     session.flush()
     session.add(TenantMembership(tenant_id=tenant.id, user_id=user.id, role="admin"))
@@ -69,8 +70,13 @@ def update_profile(body:CompanyUpdate,work:Annotated[Workspace,Depends(require("
     tenant=lock_workspace(work)
     if tenant.revision!=body.revision:
         raise HTTPException(409,"Company profile changed. Reload before saving.")
+    metadata=dict(tenant.fact_metadata)
     for key,value in body.model_dump(exclude={"revision"}).items():
-        setattr(tenant,key,value)
+        if getattr(tenant,key)!=value:
+            setattr(tenant,key,value)
+            metadata[key]=facts({key:value})[key]
+            tenant.approval_status="pending"
+    tenant.fact_metadata=metadata
     tenant.revision+=1
     record(work.session,work.user.id,work.tenant_id,"profile.updated","tenants",tenant.id)
     work.session.flush()

@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app.modules.tenants.routes import router as tenants_router
 from app.modules.tenants import memberships  # noqa: F401
 from app.api.audit import router as audit_router
+from app.api.approvals import router as approval_router
 from app.api.access_matrix import router as matrix_router
 from app.api.hierarchy import router as hierarchy_router
 from app.modules import catalog  # noqa: F401
@@ -16,6 +17,7 @@ from app.modules.integrations.routes import router as consent_router
 app=FastAPI(title="AXION Enterprise Discovery",version="0.1.0")
 app.include_router(tenants_router)
 app.include_router(audit_router)
+app.include_router(approval_router)
 app.include_router(matrix_router)
 app.include_router(hierarchy_router)
 app.include_router(import_router)

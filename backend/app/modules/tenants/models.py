@@ -1,6 +1,7 @@
 from uuid import UUID
 from sqlalchemy import CheckConstraint, ForeignKey, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.dialects.postgresql import JSONB
 from app.database.base import Base, Timestamped
 
 
@@ -20,6 +21,8 @@ class Tenant(Timestamped, Base):
     headquarters: Mapped[str] = mapped_column(String(500), default="")
     identifier: Mapped[str] = mapped_column(String(200), default="")
     revision: Mapped[int] = mapped_column(default=1)
+    fact_metadata: Mapped[dict] = mapped_column(JSONB, default=dict)
+    approval_status: Mapped[str] = mapped_column(String(30),default="pending")
     next_dep_version: Mapped[int] = mapped_column(default=1)
 
 
