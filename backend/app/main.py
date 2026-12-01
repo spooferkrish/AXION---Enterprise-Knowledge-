@@ -3,6 +3,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from app.modules.tenants.routes import router as tenants_router
 
+from app.modules.tenants import memberships  # noqa: F401
+
 app = FastAPI(title="AXION Enterprise Discovery", version="0.1.0")
 app.include_router(tenants_router)
 
