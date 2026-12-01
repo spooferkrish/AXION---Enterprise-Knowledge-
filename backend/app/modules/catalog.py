@@ -7,3 +7,4 @@ from app.modules.roles import registry as roles_registry  # noqa: F401
 from app.modules.applications import registry as applications_registry  # noqa: F401
 from app.modules.integrations import registry as integrations_registry  # noqa: F401
 from app.modules.permissions import registry as permissions_registry  # noqa: F401
+from app.modules.data_sources import registry as data_sources_registry  # noqa: F401
