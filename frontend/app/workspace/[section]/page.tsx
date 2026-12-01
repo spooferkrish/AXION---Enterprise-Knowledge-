@@ -1,0 +1,1 @@
+"use client";import {useParams} from "next/navigation";import {Inventory} from "@/components/inventory";export default function Discovery(){const {section}=useParams<{section:string}>();return <Inventory key={section} kind={section}/>}

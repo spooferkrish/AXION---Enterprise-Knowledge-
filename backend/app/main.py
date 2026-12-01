@@ -2,21 +2,20 @@ from fastapi import FastAPI
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import IntegrityError
 from app.modules.tenants.routes import router as tenants_router
-
 from app.modules.tenants import memberships  # noqa: F401
-
 from app.api.audit import router as audit_router
+from app.modules import catalog  # noqa: F401
+from app.modules.discovery import resource_router
 
-app = FastAPI(title="AXION Enterprise Discovery", version="0.1.0")
+app=FastAPI(title="AXION Enterprise Discovery",version="0.1.0")
 app.include_router(tenants_router)
 app.include_router(audit_router)
-
+app.include_router(resource_router())
 
 @app.get("/health")
 def health():
     return {"status":"ok"}
 
-
 @app.exception_handler(IntegrityError)
-async def integrity_error(request, error):
+async def integrity_error(request,error):
     return JSONResponse(status_code=409,content={"detail":"A duplicate value or invalid relationship prevented this change. Reload and check the linked records."})
