@@ -8,7 +8,7 @@ from app.core.permissions import Workspace,lock_workspace,require
 from app.database.base import serialize
 from app.modules.discovery import get_row,resources,facts
 from app.modules.tenants.models import Tenant
-from app.modules.tenants.routes import CompanyInput
+from app.modules.tenants.schemas import CompanyInput
 
 router=APIRouter(prefix="/api/tenants/{tenant_id}",tags=["approvals"])
 
@@ -45,7 +45,7 @@ def inbox(work:Annotated[Workspace,Depends(require("records:approve"))],
     return {"items":[dict(row) for row in rows],"total":total,"kinds":[{"key":key,"label":label} for key,label,_ in kinds]}
 
 class Decision(BaseModel):
-    model_config=ConfigDict(extra="forbid")
+    model_config=ConfigDict(extra="forbid",str_strip_whitespace=True)
     decision:Literal["approved","rejected"]
     reason:str=Field(min_length=1,max_length=4000)
     revision:int=Field(ge=1)
@@ -67,3 +67,4 @@ def decide(kind:str,row_id:UUID,body:Decision,work:Annotated[Workspace,Depends(r
     record(work.session,work.user.id,work.tenant_id,"record."+body.decision,kind,row.id,{"reason":body.reason})
     work.session.flush()
     return serialize(row)
+

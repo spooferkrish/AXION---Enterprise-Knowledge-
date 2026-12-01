@@ -4,16 +4,9 @@ from sqlalchemy import func,select
 from app.core.permissions import Workspace,require
 from app.modules.discovery import resources
 
-router=APIRouter(prefix="/api/tenants/{tenant_id}",tags=["access matrix"])
+from app.modules.verification import verification_state
 
-def verification_state(row):
-    states={fact.get("verification_state","unknown") for fact in row.fact_metadata.values()}
-    if not states:
-        return "unknown"
-    for state in ("stale","unknown","inferred"):
-        if state in states:
-            return state
-    return "confirmed" if states=={"confirmed"} else "unknown"
+router=APIRouter(prefix="/api/tenants/{tenant_id}",tags=["access matrix"])
 
 @router.get("/access-matrix")
 def matrix(work:Annotated[Workspace,Depends(require("inventory:read"))],
@@ -34,3 +27,4 @@ def matrix(work:Annotated[Workspace,Depends(require("inventory:read"))],
           "resource":target.name,"access_model":row.access_model,"access_level":row.access_level,
           "verification_state":verification_state(row)})
     return {"items":result,"total":total}
+

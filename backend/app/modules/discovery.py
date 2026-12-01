@@ -115,7 +115,7 @@ def resource_router():
                 if getattr(row,key)!=value:
                     changed=True
                     setattr(row,key,value)
-                    metadata[key]=facts({key:value})[key]
+                    metadata[key]=dict(facts({key:value})[key],owner_id=metadata.get(key,{}).get("owner_id"))
             if changed:
                 row.approval_status="pending"
                 row.fact_metadata=metadata
@@ -145,3 +145,4 @@ def resource_router():
     for spec in resources.values():
         install(spec)
     return router
+
