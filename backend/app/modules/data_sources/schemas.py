@@ -9,4 +9,9 @@ class DataSourceInput(DiscoveryInput):
     application_id:UUID|None=Field(default=None,json_schema_extra={"resource":"applications"})
     owner_employee_id:UUID|None=Field(default=None,json_schema_extra={"resource":"employees"})
     location_description:str=Field(default="",max_length=2000)
+    classification:Literal["unknown","public","internal","confidential","restricted"]=Field(default="unknown",max_length=200)
+    contains_personal_data:Literal["unknown","yes","no"]=Field(default="unknown",max_length=200)
+    retention_days:int|None=Field(default=None,ge=0)
+    data_residency:str=Field(default="",max_length=500)
+    deletion_policy:str=Field(default="",max_length=2000)
 
