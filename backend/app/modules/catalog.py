@@ -9,3 +9,4 @@ from app.modules.integrations import registry as integrations_registry  # noqa: 
 from app.modules.permissions import registry as permissions_registry  # noqa: F401
 from app.modules.data_sources import registry as data_sources_registry  # noqa: F401
 from app.modules.workflows import registry as workflows_registry  # noqa: F401
+from app.modules.governance import registry as governance_registry  # noqa: F401
