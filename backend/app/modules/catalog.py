@@ -13,3 +13,6 @@ from app.modules.governance import registry as governance_registry  # noqa: F401
 
 
 from app.modules.runs import models as run_models  # noqa: F401
+
+
+from app.modules.dep import models as dep_models  # noqa: F401
