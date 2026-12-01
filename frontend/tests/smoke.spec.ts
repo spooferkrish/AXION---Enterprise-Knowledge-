@@ -1,0 +1,2 @@
+import {test,expect} from "@playwright/test";
+test("landing explains discovery and shows honest examples",async({page})=>{await page.goto("/");await expect(page.getByRole("heading",{name:"Know your company."})).toBeVisible();await page.getByRole("button",{name:"Access",exact:true}).click();await expect(page.getByRole("heading",{name:"Customer platform"})).toBeVisible();await expect(page.getByText("Not connected",{exact:true})).toBeVisible();});
