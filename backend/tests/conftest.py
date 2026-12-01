@@ -1,0 +1,13 @@
+import os
+import pytest
+from sqlalchemy import create_engine
+
+
+@pytest.fixture
+def runtime_engine():
+    url = os.environ.get("AXION_TEST_DATABASE_URL")
+    if not url:
+        pytest.skip("Set AXION_TEST_DATABASE_URL to a migrated, disposable PostgreSQL test database")
+    engine = create_engine(url, pool_size=1, max_overflow=0)
+    yield engine
+    engine.dispose()
