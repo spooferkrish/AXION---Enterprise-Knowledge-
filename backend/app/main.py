@@ -4,6 +4,7 @@ from sqlalchemy.exc import IntegrityError
 from app.modules.tenants.routes import router as tenants_router
 from app.modules.tenants import memberships  # noqa: F401
 from app.api.audit import router as audit_router
+from app.modules.runs.routes import router as run_router
 from app.api.report import router as report_router
 from app.api.evidence import router as evidence_router
 from app.api.approvals import router as approval_router
@@ -19,6 +20,7 @@ from app.modules.integrations.routes import router as consent_router
 app=FastAPI(title="AXION Enterprise Discovery",version="0.1.0")
 app.include_router(tenants_router)
 app.include_router(audit_router)
+app.include_router(run_router)
 app.include_router(report_router)
 app.include_router(evidence_router)
 app.include_router(approval_router)
@@ -37,5 +39,6 @@ def health():
 @app.exception_handler(IntegrityError)
 async def integrity_error(request,error):
     return JSONResponse(status_code=409,content={"detail":"A duplicate value or invalid relationship prevented this change. Reload and check the linked records."})
+
 
 
