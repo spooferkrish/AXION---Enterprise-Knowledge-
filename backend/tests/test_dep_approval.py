@@ -11,6 +11,7 @@ def test_viewers_only_see_approved_versions_and_revocation_is_immediate(client):
     version=response.json()
     assert client.get(base+"/dep-versions",headers=viewer_headers).json()["total"]==0
     assert client.get(base+"/dep-versions/"+version["id"],headers=viewer_headers).status_code==404
+    assert client.get(base+"/dep-versions/"+version["id"]+"/export?format=json",headers=viewer_headers).status_code==404
     body={"decision":"approved","reason":"Reviewed with documented gaps","revision":1}
     result=client.post(base+"/dep-versions/"+version["id"]+"/approval",json=body,headers=headers)
     assert result.status_code==200,result.text
