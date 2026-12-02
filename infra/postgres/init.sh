@@ -8,5 +8,6 @@ CREATE ROLE axion_owner LOGIN PASSWORD :'owner_password';
 CREATE ROLE axion_app LOGIN PASSWORD :'app_password' NOSUPERUSER NOBYPASSRLS;
 CREATE ROLE keycloak_owner LOGIN PASSWORD :'keycloak_password';
 CREATE DATABASE axion OWNER axion_owner;
+CREATE DATABASE axion_test OWNER axion_owner;
 CREATE DATABASE keycloak OWNER keycloak_owner;
 SQL

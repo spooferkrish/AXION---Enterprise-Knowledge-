@@ -12,6 +12,10 @@ from app.core.permissions import Workspace,require
 from app.database.base import serialize
 from .models import DepVersion
 from .service import generate_profile
+from fastapi import Response
+from fastapi.encoders import jsonable_encoder
+from typing import Literal
+from .export import render_pdf
 
 router=APIRouter(prefix="/api/tenants/{tenant_id}/dep-versions",tags=["environment profiles"])
 
@@ -60,3 +64,19 @@ def approve(row_id:UUID,body:Decision,work:Annotated[Workspace,Depends(require("
 @router.get("/{row_id}")
 def detail(row_id:UUID,work:Annotated[Workspace,Depends(require("dep:read"))]):
     return serialize(get_version(work,row_id))
+
+@router.get("/{row_id}/export")
+def export(row_id:UUID,work:Annotated[Workspace,Depends(require("dep:read"))],format:Literal["json","pdf"]="json"):
+    version=get_version(work,row_id)
+    headers={"Content-Disposition":f'attachment; filename="axion-dep-v{version.version_number}.{format}"',"Cache-Control":"no-store"}
+    if format=="json":
+        response=JSONResponse(jsonable_encoder(serialize(version)),headers=headers)
+    else:
+        try:
+            content=render_pdf(version)
+        except (ImportError,OSError) as error:
+            raise HTTPException(503,"PDF rendering is unavailable. JSON export is available.") from error
+        response=Response(content,media_type="application/pdf",headers=headers)
+    record(work.session,work.user.id,work.tenant_id,"dep.exported","dep-versions",version.id,{"format":format,"version":version.version_number})
+    work.session.flush()
+    return response

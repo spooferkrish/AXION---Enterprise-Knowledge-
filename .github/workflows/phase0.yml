@@ -23,7 +23,7 @@ jobs:
       - run: node scripts/setup.mjs
       - run: docker compose config --quiet
       - run: docker compose up -d postgres keycloak
-      - run: docker compose exec -T postgres createdb -U postgres -O axion_owner axion_test
+      - run: sudo apt-get update && sudo apt-get install -y libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core
       - run: node scripts/backend.mjs migrate-test
       - run: node scripts/backend.mjs test -q
       - run: npm run typecheck && npm run build
