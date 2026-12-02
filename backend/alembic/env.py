@@ -1,12 +1,14 @@
 from alembic import context
+from app import audit  # noqa: F401
 from app.core.config import settings
 from app.database.base import Base
 from app.database.session import engine
 from app.modules.tenants import models  # noqa: F401
-from app import audit  # noqa: F401
 
 if context.is_offline_mode():
-    context.configure(url=settings().database_url, target_metadata=Base.metadata, literal_binds=True)
+    context.configure(
+        url=settings().database_url, target_metadata=Base.metadata, literal_binds=True
+    )
     with context.begin_transaction():
         context.run_migrations()
 else:

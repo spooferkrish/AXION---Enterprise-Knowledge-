@@ -1,8 +1,10 @@
 from datetime import datetime
 from uuid import UUID, uuid4
+
 from sqlalchemy import DateTime, ForeignKey, String, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
+
 from app.database.base import Base
 
 
@@ -19,6 +21,13 @@ class AuditEvent(Base):
 
 
 def record(session, actor_id, tenant_id, action, resource_type, resource_id, details=None):
-    session.add(AuditEvent(actor_id=actor_id, tenant_id=tenant_id, action=action,
-                           resource_type=resource_type, resource_id=resource_id,
-                           details=details or {}))
+    session.add(
+        AuditEvent(
+            actor_id=actor_id,
+            tenant_id=tenant_id,
+            action=action,
+            resource_type=resource_type,
+            resource_id=resource_id,
+            details=details or {},
+        )
+    )

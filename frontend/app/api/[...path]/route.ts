@@ -16,8 +16,19 @@ async function proxy(request:NextRequest, context:{params:Promise<{path:string[]
   const length=Number(request.headers.get("content-length")||0);
   if(length>5*1024*1024)return NextResponse.json({detail:"Upload limit is 5 MB"},{status:413});
   try {
-    const body=["GET","HEAD"].includes(request.method)?undefined:await request.arrayBuffer();
-    if(body&&body.byteLength>5*1024*1024)return NextResponse.json({detail:"Upload limit is 5 MB"},{status:413});
+    let body:Uint8Array<ArrayBuffer>|undefined;
+    if(!["GET","HEAD"].includes(request.method)&&request.body){
+      const reader=request.body.getReader(),chunks:Uint8Array[]=[];
+      let size=0;
+      while(true){
+        const {done,value}=await reader.read();if(done)break;
+        size+=value.byteLength;
+        if(size>5*1024*1024){await reader.cancel();return NextResponse.json({detail:"Upload limit is 5 MB"},{status:413})}
+        chunks.push(value);
+      }
+      body=new Uint8Array(size);let offset=0;
+      for(const chunk of chunks){body.set(chunk,offset);offset+=chunk.byteLength}
+    }
     const upstream=await fetch(target,{method:request.method,headers,body,cache:"no-store",redirect:"error",signal:AbortSignal.timeout(60000)});
     const responseHeaders=new Headers({"Cache-Control":"no-store"});
     for(const name of ["content-type","content-disposition"]) {

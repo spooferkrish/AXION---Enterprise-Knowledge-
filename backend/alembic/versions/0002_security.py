@@ -1,4 +1,5 @@
 """Runtime grants and fail-closed tenant context."""
+
 from alembic import op
 
 revision = "0002"
@@ -10,14 +11,22 @@ depends_on = None
 def upgrade():
     op.execute("GRANT USAGE ON SCHEMA public TO axion_app")
     policies = {
-        "users": ("subject = current_setting('app.subject', true)", "subject = current_setting('app.subject', true)"),
-        "tenants": ("id = NULLIF(current_setting('app.tenant_id', true), '')::uuid", "id = NULLIF(current_setting('app.tenant_id', true), '')::uuid"),
+        "users": (
+            "subject = current_setting('app.subject', true)",
+            "subject = current_setting('app.subject', true)",
+        ),
+        "tenants": (
+            "id = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+            "id = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+        ),
         "tenant_memberships": (
             "user_id = NULLIF(current_setting('app.user_id', true), '')::uuid OR tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
-            "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid"),
+            "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
+        ),
         "audit_events": (
             "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid",
-            "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid AND actor_id = NULLIF(current_setting('app.user_id', true), '')::uuid"),
+            "tenant_id = NULLIF(current_setting('app.tenant_id', true), '')::uuid AND actor_id = NULLIF(current_setting('app.user_id', true), '')::uuid",
+        ),
     }
     for table, (using, check) in policies.items():
         op.execute(f"ALTER TABLE {table} ENABLE ROW LEVEL SECURITY")

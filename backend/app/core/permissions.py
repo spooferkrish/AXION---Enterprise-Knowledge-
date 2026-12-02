@@ -3,10 +3,12 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 from uuid import UUID
+
 import casbin
 from fastapi import Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.orm import Session
+
 from app.core.security import current_user
 from app.database.context import set_context
 from app.database.session import get_session
@@ -27,11 +29,18 @@ class Workspace:
     role: str
 
 
-def workspace(tenant_id: UUID, user: Annotated[User, Depends(current_user)],
-              session: Annotated[Session, Depends(get_session)]):
-    membership = session.scalar(select(TenantMembership).where(
-        TenantMembership.tenant_id == tenant_id, TenantMembership.user_id == user.id,
-        TenantMembership.active.is_(True)))
+def workspace(
+    tenant_id: UUID,
+    user: Annotated[User, Depends(current_user)],
+    session: Annotated[Session, Depends(get_session)],
+):
+    membership = session.scalar(
+        select(TenantMembership).where(
+            TenantMembership.tenant_id == tenant_id,
+            TenantMembership.user_id == user.id,
+            TenantMembership.active.is_(True),
+        )
+    )
     if membership is None:
         raise HTTPException(404, "Workspace not found")
     set_context(session, tenant_id=tenant_id)
@@ -47,10 +56,12 @@ def require(action: str):
     def dependency(work: Annotated[Workspace, Depends(workspace)]):
         authorize(work, action)
         return work
+
     return dependency
 
 
 def lock_workspace(work: Workspace, *, read: bool = False):
     # shortcut: serialize tenant writes for consistent trees and snapshots; revisit for high write volume.
-    return work.session.scalar(select(Tenant).where(Tenant.id == work.tenant_id).with_for_update(read=read))
-
+    return work.session.scalar(
+        select(Tenant).where(Tenant.id == work.tenant_id).with_for_update(read=read)
+    )

@@ -25,6 +25,32 @@ test("register, discover, approve, preserve versions and sign out",async({page},
   expect(report.employee_status.active).toBe(90);
   const errors:string[]=[];
   page.on("pageerror",error=>errors.push(error.message));
+  await page.goto("/workspace/employees");
+  await expect(page.locator("tbody tr")).toHaveCount(50);
+  await page.getByRole("button",{name:"Add record",exact:true}).click();
+  await expect(page.getByRole("dialog",{name:"Discovery record editor"})).toBeVisible();
+  await expect(page.getByRole("combobox",{name:"Manager",exact:true})).toBeVisible();
+  await page.getByRole("button",{name:"Close",exact:true}).click();
+  await page.goto("/workspace/organizations");
+  await page.getByRole("button",{name:"Add record",exact:true}).click();
+  await page.getByRole("dialog").getByLabel("Name",{exact:true}).fill("Browser organization");
+  await page.getByRole("button",{name:"Save record",exact:true}).click();
+  await expect(page.locator("tbody").getByText("Browser organization",{exact:true})).toBeVisible();
+  await page.goto("/workspace/members");
+  await expect(page.getByRole("heading",{name:"Workspace members",exact:true})).toBeVisible();
+  await expect(page.locator("tbody tr")).toHaveCount(1);
+  await page.goto("/workspace/audit");
+  await expect(page.getByRole("heading",{name:"Audit history",exact:true})).toBeVisible();
+  await expect(page.locator("tbody tr").first()).toBeVisible();
+  await page.goto("/workspace/workflows");
+  await expect(page.getByRole("link",{name:"View workflow"}).first()).toBeVisible();
+  await page.getByRole("link",{name:"View workflow"}).first().click();
+  await expect(page.locator(".react-flow__node").first()).toBeVisible();
+  await page.goto("/workspace/import");
+  await page.getByLabel("Employee file").setInputFiles({name:"employees.csv",mimeType:"text/csv",buffer:Buffer.from("name,employee_code,work_email\nBrowser Person,BROWSER001,browser-person@example.test\n")});
+  await page.getByRole("button",{name:"Preview import",exact:true}).click();
+  await expect(page.getByRole("heading",{name:"Review your import",exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Confirm employee import",exact:true})).toBeEnabled();
   await page.goto("/workspace/dep");
   await page.getByRole("button",{name:"Generate DEP",exact:true}).click();
   await expect(page.getByRole("heading",{name:"Version 1",exact:true})).toBeVisible();
@@ -41,7 +67,7 @@ test("register, discover, approve, preserve versions and sign out",async({page},
   await expect(page.getByRole("heading",{name:"Version 2",exact:true})).toBeVisible();
   const preserved=await (await page.request.get(exportUrl!)).json();
   expect(preserved.profile_snapshot).toEqual(first.profile_snapshot);
-  if(process.platform!=="win32"){
+  if(process.platform!=="win32"||process.env.AXION_PDF_AVAILABLE==="1"){
     const pdfUrl=await page.getByRole("link",{name:"Export PDF"}).getAttribute("href");
     const pdf=await page.request.get(pdfUrl!);expect(pdf.status()).toBe(200);expect((await pdf.body()).subarray(0,5).toString()).toBe("%PDF-");
   }
@@ -51,6 +77,7 @@ test("register, discover, approve, preserve versions and sign out",async({page},
   await page.goto("/workspace");
   await expect(page.getByText("Start your company discovery",{exact:true})).toBeVisible();
   await page.getByLabel("Select company workspace").selectOption(demo.id);
+  await expect(page.getByText("90 active · 10 inactive",{exact:true})).toBeVisible();
   for(const width of [1440,768,390]){
     await page.setViewportSize({width,height:960});
     await page.screenshot({path:testInfo.outputPath("overview-"+width+".png"),fullPage:true});
