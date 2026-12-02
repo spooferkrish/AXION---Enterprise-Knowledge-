@@ -2,7 +2,12 @@ from typing import Annotated
 from uuid import UUID
 from fastapi import APIRouter,Depends,HTTPException
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
+from datetime import datetime, timezone
+from sqlalchemy import select, func
+from fastapi import Query
+from app.audit import record
+from app.api.approvals import Decision
+from app.core.permissions import lock_workspace
 from app.core.permissions import Workspace,require
 from app.database.base import serialize
 from .models import DepVersion
@@ -21,6 +26,35 @@ def generate(work:Annotated[Workspace,Depends(require("dep:draft"))]):
     version,run=generate_profile(work)
     if version is None:
         return JSONResponse({"detail":"Profile generation failed. The failed validation run is recorded.","run_id":str(run.id)},status_code=500)
+    return serialize(version)
+
+@router.get("")
+def history(work:Annotated[Workspace,Depends(require("dep:read"))],
+            limit:int=Query(default=20,ge=1,le=200),offset:int=Query(default=0,ge=0)):
+    filters=[DepVersion.tenant_id==work.tenant_id]
+    if work.role=="viewer":
+        filters.append(DepVersion.approval_status=="approved")
+    fields=(DepVersion.id,DepVersion.version_number,DepVersion.approval_status,
+            DepVersion.created_at,DepVersion.revision)
+    rows=work.session.execute(select(*fields).where(*filters).order_by(
+        DepVersion.version_number.desc()).limit(limit).offset(offset)).mappings()
+    total=work.session.scalar(select(func.count()).select_from(DepVersion).where(*filters))
+    return {"items":[dict(row) for row in rows],"total":total}
+
+@router.post("/{row_id}/approval")
+def approve(row_id:UUID,body:Decision,work:Annotated[Workspace,Depends(require("dep:approve"))]):
+    lock_workspace(work)
+    version=get_version(work,row_id)
+    if version.revision!=body.revision:
+        raise HTTPException(409,"Profile review changed. Reload before deciding.")
+    version.approval_status=body.decision
+    version.approved_by_id=work.user.id if body.decision=="approved" else None
+    version.approved_at=datetime.now(timezone.utc) if body.decision=="approved" else None
+    version.approval_reason=body.reason
+    version.revision+=1
+    record(work.session,work.user.id,work.tenant_id,"dep."+body.decision,
+           "dep-versions",version.id,{"reason":body.reason})
+    work.session.flush()
     return serialize(version)
 
 @router.get("/{row_id}")
