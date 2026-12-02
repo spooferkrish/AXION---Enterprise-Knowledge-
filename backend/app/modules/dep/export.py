@@ -61,20 +61,21 @@ def profile_html(version):
                             ("Observed", "last_observed_at"),
                             ("Approval", "approval_status"),
                             ("Confidence", "confidence"),
+                            ("Evidence", "evidence_note"),
                         )
                     )
                     + "</small>"
                 )
             rows.append(
-                "<tr><th>"
+                '<div class="fact"><strong>'
                 + html.escape(key.replace("_", " "))
-                + "</th><td>"
+                + "</strong><p>"
                 + escaped(item)
                 + note
-                + "</td></tr>"
+                + "</p></div>"
             )
         heading = "<h3>" + escaped(value["name"]) + "</h3>" if value.get("name") else ""
-        return heading + "<table>" + "".join(rows) + "</table>" + "".join(children)
+        return heading + "".join(rows) + "".join(children)
 
     body = "".join(
         "<section><h2>"
@@ -90,9 +91,9 @@ def profile_html(version):
     @page { size:A4; margin:16mm; @bottom-center { content:"AXION · " counter(page); font-size:8pt; } }
     body {font-family:DejaVu Sans,sans-serif;font-size:9pt;color:#172a22;line-height:1.35}
     h1 {font-size:24pt} h2 {font-size:17pt;margin-top:20pt} h3 {font-size:11pt;margin-top:14pt}
-    table {width:100%;border-collapse:collapse;margin-bottom:10pt;table-layout:fixed}
-    th,td {text-align:left;vertical-align:top;padding:4pt;border-bottom:0.5pt solid #dce5df;overflow-wrap:anywhere}
-    th {width:25%;font-weight:normal;color:#3e5b4d} small {display:block;font-size:7pt;color:#476352;margin-top:3pt}
+    .fact {padding:4pt 0;border-bottom:0.5pt solid #dce5df;overflow-wrap:anywhere}
+    .fact strong {font-weight:normal;color:#3e5b4d;font-size:8pt} .fact p {margin:1pt 0}
+    small {display:block;font-size:7pt;color:#476352;margin-top:3pt}
     </style></head><body><h1>Digital Environment Profile</h1>"""
         + "<p>Version "
         + str(version.version_number)

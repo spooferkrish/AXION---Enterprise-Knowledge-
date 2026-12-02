@@ -14,6 +14,9 @@ test("register, discover, approve, preserve versions and sign out",async({page},
   await expect(page.getByRole("heading",{name:"Create your workspace"})).toBeVisible();
   const cookies=await page.context().cookies();
   expect(cookies.find(cookie=>cookie.name==="axion_session")?.httpOnly).toBe(true);
+  await page.goto("/account");
+  await expect(page.locator(".account-id")).toHaveText(/^[0-9a-f-]{36}$/);
+  await page.getByRole("link",{name:"Back to workspace",exact:true}).click();
   const origin={Origin:"http://localhost:3000"};
   expect((await page.request.post("/api/tenants",{data:{name:"Rejected origin"},headers:{Origin:"http://untrusted.test"}})).status()).toBe(403);
   await page.getByRole("button",{name:"Try a demo company"}).click();

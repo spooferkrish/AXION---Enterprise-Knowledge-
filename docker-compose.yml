@@ -33,6 +33,7 @@ services:
     depends_on:
       postgres: {condition: service_healthy}
   migrate:
+    image: axion-backend
     build: ./backend
     command: ["alembic", "upgrade", "head"]
     environment:
