@@ -1,0 +1,1 @@
+import Link from "next/link";export function Brand(){return <Link className="brand" href="/" aria-label="AXION home"><svg width="28" height="30" viewBox="0 0 28 30" aria-hidden="true"><path fill="currentColor" d="M1 26L14 2L27 26H20L14 15L8 26ZM11 26H17V30H11Z"/></svg>AXION</Link>}
